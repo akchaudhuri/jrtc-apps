@@ -198,14 +198,15 @@ index 7a0999eab..602d5cc97 100755
  else
      sysctl -w net.inet.ip.forwarding=1
 diff --git a/src/amf/context.c b/src/amf/context.c
-index 67a0ae685..76c792d4a 100644
+index 67a0ae685..48a567d34 100644
 --- a/src/amf/context.c
 +++ b/src/amf/context.c
-@@ -17,6 +17,13 @@
+@@ -17,6 +17,14 @@
   * along with this program.  If not, see <https://www.gnu.org/licenses/>.
   */
  
 +#include <stdio.h>
++#include <stdarg.h>
 +#include <time.h>
 +#include <stdint.h>
 +#include <unistd.h>       // for close()
@@ -215,7 +216,7 @@ index 67a0ae685..76c792d4a 100644
  #include "ngap-path.h"
  
  static amf_context_t self;
-@@ -42,6 +49,13 @@ static void stats_add_amf_session(void);
+@@ -42,6 +50,13 @@ static void stats_add_amf_session(void);
  static void stats_remove_amf_session(void);
  static bool amf_namf_comm_parse_guti(ogs_nas_5gs_guti_t *guti, char *ue_context_id);
  
@@ -229,7 +230,7 @@ index 67a0ae685..76c792d4a 100644
  void amf_context_init(void)
  {
      ogs_assert(context_initialized == 0);
-@@ -228,6 +242,21 @@ int amf_context_parse_config(void)
+@@ -228,6 +243,21 @@ int amf_context_parse_config(void)
                  if (!strcmp(amf_key, "relative_capacity")) {
                      const char *v = ogs_yaml_iter_value(&amf_iter);
                      if (v) self.relative_capacity = atoi(v);
@@ -251,7 +252,7 @@ index 67a0ae685..76c792d4a 100644
                  } else if (!strcmp(amf_key, "ngap")) {
                      ogs_yaml_iter_t ngap_iter;
                      ogs_yaml_iter_recurse(&amf_iter, &ngap_iter);
-@@ -1407,6 +1436,9 @@ ran_ue_t *ran_ue_add(amf_gnb_t *gnb, uint64_t ran_ue_ngap_id)
+@@ -1407,6 +1437,9 @@ ran_ue_t *ran_ue_add(amf_gnb_t *gnb, uint64_t ran_ue_ngap_id)
  
      stats_add_ran_ue();
  
@@ -261,7 +262,7 @@ index 67a0ae685..76c792d4a 100644
      return ran_ue;
  }
  
-@@ -1416,6 +1448,10 @@ void ran_ue_remove(ran_ue_t *ran_ue)
+@@ -1416,6 +1449,10 @@ void ran_ue_remove(ran_ue_t *ran_ue)
  
      ogs_assert(ran_ue);
  
@@ -272,7 +273,7 @@ index 67a0ae685..76c792d4a 100644
      gnb = amf_gnb_find_by_id(ran_ue->gnb_id);
  
      if (gnb) ogs_list_remove(&gnb->ran_ue_list, ran_ue);
-@@ -1426,6 +1462,10 @@ void ran_ue_remove(ran_ue_t *ran_ue)
+@@ -1426,6 +1463,10 @@ void ran_ue_remove(ran_ue_t *ran_ue)
      ogs_pool_id_free(&ran_ue_pool, ran_ue);
  
      stats_remove_ran_ue();
@@ -283,7 +284,7 @@ index 67a0ae685..76c792d4a 100644
  }
  
  void ran_ue_switch_to_gnb(ran_ue_t *ran_ue, amf_gnb_t *new_gnb)
-@@ -1516,6 +1556,8 @@ void amf_ue_new_guti(amf_ue_t *amf_ue)
+@@ -1516,6 +1557,8 @@ void amf_ue_new_guti(amf_ue_t *amf_ue)
      amf_ue->next.m_tmsi = amf_m_tmsi_alloc();
      ogs_assert(amf_ue->next.m_tmsi);
      amf_ue->next.guti.m_tmsi = *(amf_ue->next.m_tmsi);
@@ -292,7 +293,7 @@ index 67a0ae685..76c792d4a 100644
  }
  
  void amf_ue_confirm_guti(amf_ue_t *amf_ue)
-@@ -1563,6 +1605,8 @@ void amf_ue_confirm_guti(amf_ue_t *amf_ue)
+@@ -1563,6 +1606,8 @@ void amf_ue_confirm_guti(amf_ue_t *amf_ue)
  
      /* Clear Next GUTI */
      amf_ue->next.m_tmsi = NULL;
@@ -301,7 +302,7 @@ index 67a0ae685..76c792d4a 100644
  }
  
  amf_ue_t *amf_ue_add(ran_ue_t *ran_ue)
-@@ -1682,6 +1726,8 @@ amf_ue_t *amf_ue_add(ran_ue_t *ran_ue)
+@@ -1682,6 +1727,8 @@ amf_ue_t *amf_ue_add(ran_ue_t *ran_ue)
      ogs_info("[Added] Number of AMF-UEs is now %d",
              ogs_list_count(&self.amf_ue_list));
  
@@ -310,7 +311,7 @@ index 67a0ae685..76c792d4a 100644
      return amf_ue;
  }
  
-@@ -1691,6 +1737,8 @@ void amf_ue_remove(amf_ue_t *amf_ue)
+@@ -1691,6 +1738,8 @@ void amf_ue_remove(amf_ue_t *amf_ue)
  
      ogs_assert(amf_ue);
  
@@ -319,7 +320,7 @@ index 67a0ae685..76c792d4a 100644
      ogs_list_remove(&self.amf_ue_list, amf_ue);
  
      amf_ue_fsm_fini(amf_ue);
-@@ -2187,6 +2235,8 @@ void amf_ue_set_suci(amf_ue_t *amf_ue,
+@@ -2187,6 +2236,8 @@ void amf_ue_set_suci(amf_ue_t *amf_ue,
      }
      amf_ue->suci = suci;
      ogs_hash_set(self.suci_hash, amf_ue->suci, strlen(amf_ue->suci), amf_ue);
@@ -328,7 +329,7 @@ index 67a0ae685..76c792d4a 100644
  }
  
  void amf_ue_set_supi(amf_ue_t *amf_ue, char *supi)
-@@ -2200,6 +2250,8 @@ void amf_ue_set_supi(amf_ue_t *amf_ue, char *supi)
+@@ -2200,6 +2251,8 @@ void amf_ue_set_supi(amf_ue_t *amf_ue, char *supi)
      amf_ue->supi = ogs_strdup(supi);
      ogs_assert(amf_ue->supi);
      ogs_hash_set(self.supi_hash, amf_ue->supi, strlen(amf_ue->supi), amf_ue);
@@ -337,7 +338,7 @@ index 67a0ae685..76c792d4a 100644
  }
  
  OpenAPI_rat_type_e amf_ue_rat_type(amf_ue_t *amf_ue)
-@@ -2229,6 +2281,8 @@ void amf_ue_associate_ran_ue(amf_ue_t *amf_ue, ran_ue_t *ran_ue)
+@@ -2229,6 +2282,8 @@ void amf_ue_associate_ran_ue(amf_ue_t *amf_ue, ran_ue_t *ran_ue)
  
      amf_ue->ran_ue_id = ran_ue->id;
      ran_ue->amf_ue_id = amf_ue->id;
@@ -346,7 +347,7 @@ index 67a0ae685..76c792d4a 100644
  }
  
  void ran_ue_deassociate(ran_ue_t *ran_ue)
-@@ -2575,20 +2629,35 @@ ogs_s_nssai_t *amf_find_s_nssai(
+@@ -2575,20 +2630,35 @@ ogs_s_nssai_t *amf_find_s_nssai(
      ogs_assert(served_plmn_id);
      ogs_assert(s_nssai);
  
@@ -384,7 +385,7 @@ index 67a0ae685..76c792d4a 100644
      return NULL;
  }
  
-@@ -2787,6 +2856,7 @@ static void stats_add_ran_ue(void)
+@@ -2787,6 +2857,7 @@ static void stats_add_ran_ue(void)
      amf_metrics_inst_global_inc(AMF_METR_GLOB_GAUGE_RAN_UE);
      num_of_ran_ue = num_of_ran_ue + 1;
      ogs_info("[Added] Number of gNB-UEs is now %d", num_of_ran_ue);
@@ -392,7 +393,7 @@ index 67a0ae685..76c792d4a 100644
  }
  
  static void stats_remove_ran_ue(void)
-@@ -2794,6 +2864,7 @@ static void stats_remove_ran_ue(void)
+@@ -2794,6 +2865,7 @@ static void stats_remove_ran_ue(void)
      amf_metrics_inst_global_dec(AMF_METR_GLOB_GAUGE_RAN_UE);
      num_of_ran_ue = num_of_ran_ue - 1;
      ogs_info("[Removed] Number of gNB-UEs is now %d", num_of_ran_ue);
@@ -400,7 +401,7 @@ index 67a0ae685..76c792d4a 100644
  }
  
  int amf_instance_get_load(void)
-@@ -2970,9 +3041,15 @@ bool amf_update_allowed_nssai(amf_ue_t *amf_ue)
+@@ -2970,9 +3042,15 @@ bool amf_update_allowed_nssai(amf_ue_t *amf_ue)
       *      authentication and authorization that are available.
       */
  
@@ -416,7 +417,7 @@ index 67a0ae685..76c792d4a 100644
      if (amf_ue->requested_nssai.num_of_s_nssai) {
          for (i = 0; i < amf_ue->requested_nssai.num_of_s_nssai; i++) {
              ogs_slice_data_t *slice = NULL;
-@@ -3006,6 +3083,10 @@ bool amf_update_allowed_nssai(amf_ue_t *amf_ue)
+@@ -3006,6 +3084,10 @@ bool amf_update_allowed_nssai(amf_ue_t *amf_ue)
  
                  amf_ue->allowed_nssai.num_of_s_nssai++;
  
@@ -427,7 +428,7 @@ index 67a0ae685..76c792d4a 100644
              } else {
                  rejected->sst = requested->sst;
                  rejected->sd.v = requested->sd.v;
-@@ -3019,18 +3100,37 @@ bool amf_update_allowed_nssai(amf_ue_t *amf_ue)
+@@ -3019,18 +3101,37 @@ bool amf_update_allowed_nssai(amf_ue_t *amf_ue)
                      OGS_NAS_REJECTED_S_NSSAI_NOT_AVIALABLE_IN_PLMN;
  
                  amf_ue->rejected_nssai.num_of_s_nssai++;
@@ -466,7 +467,7 @@ index 67a0ae685..76c792d4a 100644
                  gnb_ta_is_supported(gnb,
                      &amf_ue->nr_tai.plmn_id, amf_ue->nr_tai.tac,
                      &slice->s_nssai) == true) {
-@@ -3043,10 +3143,16 @@ bool amf_update_allowed_nssai(amf_ue_t *amf_ue)
+@@ -3043,10 +3144,16 @@ bool amf_update_allowed_nssai(amf_ue_t *amf_ue)
  
                  amf_ue->allowed_nssai.num_of_s_nssai++;
  
@@ -483,24 +484,48 @@ index 67a0ae685..76c792d4a 100644
      if (!amf_ue->allowed_nssai.num_of_s_nssai) {
          ogs_error("No Allowed-NSSAI");
          ogs_error("    Number of Subscribed S-NSSAI [%d]",
-@@ -3151,3 +3257,295 @@ void amf_ue_save_to_release_session_list(amf_ue_t *amf_ue)
+@@ -3151,3 +3258,322 @@ void amf_ue_save_to_release_session_list(amf_ue_t *amf_ue)
          }
      }
  }
 +
 +
 +
++/*
++ * Append formatted text to a NUL-terminated JSON buffer.
++ *
++ * Returns the new offset, or -1 if the text does not fit. -1 is sticky: once an
++ * append has failed, every later append returns -1 without writing, so a record is
++ * either complete or dropped, never sent half-written. The buffer is always
++ * NUL-terminated and nothing is written at or past json_str_len.
++ */
++static int json_append(char *json_str, size_t json_str_len, int offset,
++        const char *fmt, ...) OGS_GNUC_PRINTF(4, 5);
++static int json_append(char *json_str, size_t json_str_len, int offset,
++        const char *fmt, ...)
++{
++    va_list ap;
++    int written;
++    size_t room;
++
++    if (offset < 0 || (size_t)offset >= json_str_len)
++        return -1;
++    room = json_str_len - (size_t)offset;
++
++    va_start(ap, fmt);
++    written = vsnprintf(json_str + offset, room, fmt, ap);
++    va_end(ap);
++
++    if (written < 0 || (size_t)written >= room) {
++        json_str[offset] = '\0';       /* drop the partial fragment */
++        ogs_warn("amf_rlog: JSON record exceeds %zu bytes, dropped", json_str_len);
++        return -1;
++    }
++    return offset + written;
++}
++
 +#define APPEND_JSON(__json_str, __json_str_len, __offset, fmt, ...) \
-+    do { \
-+        if (__offset < __json_str_len) { \
-+            int written = snprintf(__json_str + __offset, __json_str_len - __offset, fmt, ##__VA_ARGS__); \
-+            if (written < 0 || (size_t)written >= __json_str_len - __offset) { \
-+                ogs_warn("JSON buffer truncated at line %d", __LINE__); \
-+                break; \
-+            } \
-+            __offset += written; \
-+        } \
-+    } while (0)
++    (__offset) = json_append(__json_str, __json_str_len, __offset, fmt, ##__VA_ARGS__)
 +
 +    
 +static int ran_ue_to_json(ran_ue_t* ran_ue, char *json_str, size_t json_str_len, int offset) {
@@ -513,14 +538,12 @@ index 67a0ae685..76c792d4a 100644
 +    APPEND_JSON(json_str, json_str_len, offset, "\"amf_ue_ngap_id\": %llu", (unsigned long long)ran_ue->amf_ue_ngap_id);
 +    APPEND_JSON(json_str, json_str_len, offset, "}");
 +
-+    json_str[offset] = '\0';
-+
-+    return offset;
++    return offset;      /* -1 if the buffer was too small */
 +}
 +
 +//
-+// All elemenets are optional.  If nothing is encoded, return -1
-+// else return the updated offset
++// All elemenets are optional.  If nothing is encoded, or the buffer is too
++// small, return -1, else return the updated offset
 +static int amf_ue_to_json(amf_ue_t* amf_ue, char *json_str, size_t json_str_len, int offset) {
 +    ogs_assert(amf_ue);
 +    ogs_assert(json_str && json_str_len > 0);
@@ -598,8 +621,7 @@ index 67a0ae685..76c792d4a 100644
 +        return -1;
 +    }
 +
-+    json_str[offset] = '\0';
-+    return offset;
++    return offset;      /* -1 if the buffer was too small */
 +}
 +
 +static inline uint64_t get_epoch_ns(void) {
@@ -629,7 +651,10 @@ index 67a0ae685..76c792d4a 100644
 +    APPEND_JSON(json_str, sizeof(json_str), offset, ", \"context\":");
 +    offset = ran_ue_to_json(ran_ue, json_str, sizeof(json_str), offset);
 +    APPEND_JSON(json_str, sizeof(json_str), offset, "}");
-+    json_str[offset] = 0;
++    if (offset < 0) {
++        // record did not fit in json_str: drop it rather than send it truncated
++        return;
++    }
 +
 +    amf_rlog(json_str);
 +}
@@ -651,7 +676,10 @@ index 67a0ae685..76c792d4a 100644
 +        return;
 +    }
 +    APPEND_JSON(json_str, sizeof(json_str), offset, "}");
-+    json_str[offset] = 0;
++    if (offset < 0) {
++        // record did not fit in json_str: drop it rather than send it truncated
++        return;
++    }
 +
 +    amf_rlog(json_str);
 +}
