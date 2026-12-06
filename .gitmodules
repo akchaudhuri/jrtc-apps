@@ -1,15 +1,15 @@
 [submodule "jbpf_protobuf"]
 	path = jbpf_protobuf
-	url = https://github.com/microsoft/jbpf-protobuf
+	url = https://github.com/akchaudhuri/jbpf-protobuf.git
 [submodule "containers/srsRAN/Docker/mbedtls"]
 	path = containers/Docker/mbedtls
 	url = https://github.com/Mbed-TLS/mbedtls.git
 [submodule "containers/srsRAN/Docker/srsRAN_Project"]
 	path = containers/Docker/srsRAN_Project
-	url = https://github.com/xfoukas/srsRAN_Project_jbpf.git
+	url = https://github.com/akchaudhuri/srsRAN_Project_jbpf.git
 [submodule "containers/Docker/srsRAN_4G"]
 	path = containers/Docker/srsRAN_4G
-	url = https://github.com/srsran/srsRAN_4G.git
+	url = https://github.com/akchaudhuri/srsRAN_4G.git
 [submodule "Open5GS/p3/open5gs"]
 	path = Open5GS/p3/open5gs
 	url = https://github.com/open5gs/open5gs.git
