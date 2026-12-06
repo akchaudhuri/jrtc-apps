@@ -1,0 +1,13 @@
+# pip constraints for base.Dockerfile (mbedtls scripts/basic.requirements.txt).
+# Exact versions frozen from advaya/srs-base:advaya-9a096f1-a1 (built 2026-12-06).
+attrs==26.1.0
+Jinja2==3.1.6
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+MarkupSafe==2.0.1
+referencing==0.37.0
+rpds-py==2026.9.1
+types-Jinja2==2.11.9
+types-jsonschema==4.26.0.20261006
+types-MarkupSafe==1.1.10
+typing_extensions==4.16.0

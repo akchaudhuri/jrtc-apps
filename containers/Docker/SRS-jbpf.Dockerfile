@@ -35,7 +35,8 @@ RUN make install
 
 ADD Scripts /opt/Scripts
 WORKDIR /opt/Scripts
-RUN pip3 install -r requirements.txt
+COPY pins/pip-scripts.txt /tmp/pip-scripts.txt
+RUN pip3 install -r requirements.txt -c /tmp/pip-scripts.txt
 
 ADD udp_forwarder /udp_forwarder 
 

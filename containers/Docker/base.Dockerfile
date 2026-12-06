@@ -3,7 +3,8 @@
 # docker push ghcr.io/microsoft/jrtc-apps/base/srs:latest
 
 
-FROM mcr.microsoft.com/azurelinux/base/core:3.0
+# advaya -a3: base image pinned by digest (the one our -a1 build resolved). See pins/README.md.
+FROM mcr.microsoft.com/azurelinux/base/core:3.0@sha256:d0364d7a968b9f88631fd0c84b007339d9598b5fcdb2e9bfda0a8c898f7ba742
 
 ARG DPDK_MACHINE=default
 
@@ -44,12 +45,14 @@ RUN tdnf install -y nano jq procps-ng
 ADD mbedtls /opt/mbedtls
 
 WORKDIR /opt/mbedtls
-RUN python3 -m pip install --user -r scripts/basic.requirements.txt
+COPY pins/pip-base.txt /tmp/pip-base.txt
+RUN python3 -m pip install --user -r scripts/basic.requirements.txt -c /tmp/pip-base.txt
 RUN make
 RUN make install
 
 WORKDIR /opt
-RUN wget https://fast.dpdk.org/rel/dpdk-23.11.tar.xz
+RUN wget -q https://fast.dpdk.org/rel/dpdk-23.11.tar.xz && \
+    echo "64fa58fdfc9e9510e8e414e3bedd165bd3d4ca465a231b280323f83cd53fd865  dpdk-23.11.tar.xz" | sha256sum -c -
 RUN tar xvf dpdk-23.11.tar.xz dpdk-23.11
 WORKDIR /opt/dpdk-23.11
 RUN meson setup build -Dmachine=${DPDK_MACHINE}

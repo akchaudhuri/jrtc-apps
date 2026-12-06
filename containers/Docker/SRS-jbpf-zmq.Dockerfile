@@ -4,6 +4,9 @@ ARG MARCH=x86-64-v3
 # =============================
 # Stage 1: Build libzmq + czmq
 FROM ghcr.io/microsoft/jrtc-apps/srs-jbpf:${SRS_JBPF_IMAGE_TAG} AS builder
+# advaya -a3: libzmq/czmq pinned (were cloned from master). See pins/README.md.
+ARG LIBZMQ_COMMIT=46493370217ac135246617fa2f6ac819d8b61bfc
+ARG CZMQ_COMMIT=549762f7d003ed881d0c528ce097d0115ca90c2f
 
 # Install build dependencies
 RUN tdnf install -y \
@@ -13,8 +16,11 @@ RUN tdnf install -y \
 WORKDIR /zmq
 
 # Build libzmq
-RUN git clone --depth 1 https://github.com/zeromq/libzmq.git && \
+RUN git init -q libzmq && \
     cd libzmq && \
+    git fetch -q --depth 1 https://github.com/zeromq/libzmq.git ${LIBZMQ_COMMIT} && \
+    git checkout -q FETCH_HEAD && \
+    test "$(git rev-parse HEAD)" = "${LIBZMQ_COMMIT}" && \
     ./autogen.sh && \
     ./configure && \
     make -j$(nproc) && \
@@ -22,8 +28,11 @@ RUN git clone --depth 1 https://github.com/zeromq/libzmq.git && \
     ldconfig
 
 # Build czmq
-RUN git clone --depth 1 https://github.com/zeromq/czmq.git && \
+RUN git init -q czmq && \
     cd czmq && \
+    git fetch -q --depth 1 https://github.com/zeromq/czmq.git ${CZMQ_COMMIT} && \
+    git checkout -q FETCH_HEAD && \
+    test "$(git rev-parse HEAD)" = "${CZMQ_COMMIT}" && \
     ./autogen.sh && \
     ./configure && \
     make -j$(nproc) && \
