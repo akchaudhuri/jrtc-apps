@@ -1,4 +1,4 @@
-# Build pins (advaya fork, `advaya-pin-9a096f1-a3`)
+# Build pins (advaya fork, `advaya-pin-9a096f1-a3`; SDK rows added in `-a6`)
 
 Upstream jrtc-apps fetches some inputs unpinned at image build time. This fork pins
 each one to the exact content our `-a1` build used (2026-12-06), so a rebuild fetches
@@ -15,6 +15,9 @@ the same bytes or fails.
 | Boost 1.83.0 tarball | SRS-ue-base | `wget`, no check | sha256 `c0685b68…07628` (matches boost.io's published sha256) |
 | pip (mbedtls build scripts) | base | `pip install -r` with `>=` ranges | `pip-base.txt` constraints, full frozen set |
 | pip (Scripts: pyaml, kubernetes) | SRS-jbpf | `pip install -r`, unversioned | `pip-scripts.txt` constraints, full frozen set |
+| pip (codelet SDK: ctypesgen, nanopb requirements) | SRS-jbpf-sdk | `pip install ctypesgen` unversioned; `pip install -r` unversioned | `ctypesgen==1.1.1`; `pip-sdk.txt` constraints, full frozen set from the 2026-12-09 probe build (-a6) |
+| jbpf_protobuf builder image | jbpf_protobuf `deploy/azurelinux.Dockerfile` | moving base tag; `pip3 install -r` unversioned | submodule at `advaya-pin-bd009ef-a2`: base `@sha256:d0364d7a…f7ba742`, `deploy/pins/pip-builder.txt` constraints (-a6) |
+| `jbpf_protobuf_cli`, `jbpfp-azurelinux` images | SRS-jbpf-sdk, jbpf_protobuf_cli | `FROM …:latest` | built locally from the pinned submodule in the same `build_srs_jbpf_sdk.sh` run; no registry fetch |
 
 **Not pinned:** `tdnf install` RPMs from the Azure Linux 3.0 repositories. They resolve to
 the newest package versions available at build time.

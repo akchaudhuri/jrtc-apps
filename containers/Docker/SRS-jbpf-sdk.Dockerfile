@@ -36,8 +36,10 @@ COPY --from=jbpf_protobuf_builder /jbpf-protobuf/3p/nanopb /nanopb
 COPY --from=jbpf_protobuf_builder jbpf-protobuf/out/bin/jbpf_protobuf_cli /usr/local/bin/jbpf_protobuf_cli
 
 RUN tdnf install -y gcc gcc-c++ make python3 python3-pip
-RUN pip install ctypesgen
-RUN python3 -m pip install -r /nanopb/requirements.txt
+# advaya pin: versions frozen from the 2026-12-09 probe build (pins/pip-sdk.txt).
+COPY pins/pip-sdk.txt /tmp/pip-sdk.txt
+RUN pip install ctypesgen==1.1.1 -c /tmp/pip-sdk.txt
+RUN python3 -m pip install -r /nanopb/requirements.txt -c /tmp/pip-sdk.txt
 
 ENV JBPF_PROTOBUF_CLI_BIN=/usr/local/bin/jbpf_protobuf_cli
 ENV NANO_PB=/nanopb
